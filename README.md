@@ -1,11 +1,15 @@
-# SaigonBite OFDH - Team F3 - PHP + MySQL (XAMPP) application
+# SaigonBite OFDH - Team F3 - PHP + MySQL application
 
-PHP 8.0+, MySQL, **1 database: `saigonbitef3`**.
+PHP 8.0+, MySQL, 1 database: saigonbitef3
 
-## How to run:
-1. Open phpMyAdmin (http://localhost/phpmyadmin) > **Import** > choose `database/SaigonBiteF3.sql` > **Go**.
-(XAMPP's default MySQL login is user `root` with an empty password, which is what `config.php` uses)
-2. Open http://localhost/saigonbite/public/ (or http://localhost/saigonbite/).
+## How to run locally:
+1. In phpMyAdmin (http://localhost/phpmyadmin), create and select a database named `saigonbitef3`.
+2. Choose **Import**, select `database/SaigonBiteF3.sql`, then click **Go**.
+   (XAMPP's default MySQL login is user `root` with an empty password.)
+3. Open http://localhost/saigonbite/public/ (or http://localhost/saigonbite/).
+
+## Public url: 
+https://saigonbitef3.wasmer.app/
 
 ## Demo accounts (password `demo1234` for all)
 | Role | Login | Page |
@@ -15,11 +19,23 @@ PHP 8.0+, MySQL, **1 database: `saigonbitef3`**.
 | Tourist | `john@example.com` | same, tourist payment option |
 | Kitchen staff, Hub District 1 | `khoa@saigonbite.example` | Kitchen orders (UC4) |
 | Kitchen staff, Hub Binh Thanh | `ha@saigonbite.example` | Kitchen orders |
-| Shipper, Hub District 1 | `son@saigonbite.example` | Deliveries |
-| Shipper, Hub Binh Thanh | `dat@saigonbite.example` | Deliveries |
+| Shipper | `son@saigonbite.example` | Deliveries from any hub |
+| Shipper | `dat@saigonbite.example` | Deliveries from any hub |
 | Office staff | `lan@saigonbite.example` | Complaints & refunds |
 | Administrator | `mai@saigonbite.example` | Menu & brands (UC5) |
 | Manager | `bao@saigonbite.example` | Reports (UC6) |
+
+Voucher codes:
+
+| Code | Discount | Minimum order |
+|---|---|---:|
+| `WELCOME10` | 10% off (max 30,000 VND) | 100,000 VND |
+| `FREESHIP15K` | 15,000 VND off | 80,000 VND |
+| `SAIGON20` | 20% off (max 40,000 VND) | 150,000 VND |
+| `LUNCH10K` | 10,000 VND off | 60,000 VND |
+| `BITE25` | 25% off (max 50,000 VND) | 200,000 VND |
+
+`SUMMER5` is expired.
 
 ## Code structure (three layers of the design model)
 | Folder | Layer |
@@ -33,7 +49,7 @@ PHP 8.0+, MySQL, **1 database: `saigonbitef3`**.
 | `config.php` | Database login and the business values still to be confirmed with the client (fees, change window, overdue time) |
 
 ## Tests
-The tests re-import `database/SaigonBiteF3.sql` before every test, so they **reset the sample data of `saigonbitef3`**. (open in saigonbite folder)
+The tests recreate the configured test database and re-import `database/SaigonBiteF3.sql` before every test, so they **reset the sample data**.
 ```
 C:\xampp\php\php.exe tests\run.php      #all tests 
 C:\xampp\php\php.exe tests\run.php T06  #1 test

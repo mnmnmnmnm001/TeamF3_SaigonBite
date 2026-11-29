@@ -5,7 +5,6 @@ namespace SaigonBite\Controller;
 
 use PDO;
 use SaigonBite\Database;
-use SaigonBite\Error\AuthorizationError;
 use SaigonBite\Error\BusinessRuleError;
 use SaigonBite\Error\ValidationError;
 use SaigonBite\Money;
@@ -36,13 +35,13 @@ final class DeliveryController extends BaseController
         parent::__construct($db, $config);
     }
 
-    /** Shipper + locked order + delivery; a shipper linked to a hub only handles that hub's orders (A-08). */
+    /** Shipper + locked order + delivery. Shippers can handle orders from any hub. */
     private function context(PDO $pdo, array $d): array
     {
         $shipper = $this->requireStaff($pdo, $d['staff_id'] ?? null, 'SHIPPER');
         $order = (new OrderRepository($pdo))->findById((int) ($d['order_id'] ?? 0), true);
-        if ($order === null || ($shipper['hub_id'] !== null && $order->hubId !== (int) $shipper['hub_id'])) {
-            throw new AuthorizationError('this order does not belong to your hub');
+        if ($order === null) {
+            throw new BusinessRuleError('order not found');
         }
         $delivery = (new DeliveryRepository($pdo))->findByOrder($order->orderId, true);
         return [$shipper, $order, $delivery];
@@ -54,8 +53,7 @@ final class DeliveryController extends BaseController
         $lists = $this->db->transaction(function (PDO $pdo) use ($data) {
             $shipper = $this->requireStaff($pdo, $data['staff_id'] ?? null, 'SHIPPER');
             $repo = new DeliveryRepository($pdo);
-            $hubId = $shipper['hub_id'] === null ? null : (int) $shipper['hub_id'];
-            return ['ready' => $repo->listReady($hubId), 'mine' => $repo->listActiveForShipper((int) $shipper['staff_id']),
+            return ['ready' => $repo->listReady(), 'mine' => $repo->listActiveForShipper((int) $shipper['staff_id']),
                 'history' => $repo->listHistoryForShipper((int) $shipper['staff_id'])];
         });
         return new Result(true, count($lists['ready']) . ' order(s) ready for pick-up', $lists);
@@ -67,10 +65,14 @@ final class DeliveryController extends BaseController
         $order = $this->db->transaction(function (PDO $pdo) use ($data) {
             [$shipper, $order, $delivery] = $this->context($pdo, $data);
             $sid = (int) $shipper['staff_id'];
-            if ($delivery === null || $order->status !== 'READY') {
+            if ($order->status !== 'READY') {
                 throw new BusinessRuleError('this order is not ready for pick-up');
             }
-            if (!(new DeliveryRepository($pdo))->pickUp($order->orderId, $sid)) {
+            $deliveries = new DeliveryRepository($pdo);
+            if ($delivery === null) {
+                $deliveries->createForOrder($order->orderId);
+            }
+            if (!$deliveries->pickUp($order->orderId, $sid)) {
                 throw new BusinessRuleError('another shipper has already picked up this order');
             }
             (new OrderRepository($pdo))->updateStatusIf($order->orderId, ['READY'], 'PICKED_UP');

@@ -288,6 +288,9 @@ INSERT INTO Voucher (code, discount_type, discount_value, max_discount, min_orde
                      valid_from, valid_to) VALUES
  ('WELCOME10',   'PERCENT', 10,    30000, 100000, '2026-01-01 00:00:00', '2036-12-31 23:59:59'),
  ('FREESHIP15K', 'FIXED',   15000, NULL,   80000, '2026-01-01 00:00:00', '2036-12-31 23:59:59'),
+ ('SAIGON20',    'PERCENT', 20,    40000, 150000, '2026-01-01 00:00:00', '2036-12-31 23:59:59'),
+ ('LUNCH10K',    'FIXED',   10000, NULL,   60000, '2026-01-01 00:00:00', '2036-12-31 23:59:59'),
+ ('BITE25',      'PERCENT', 25,    50000, 200000, '2026-01-01 00:00:00', '2036-12-31 23:59:59'),
  ('SUMMER5',     'PERCENT', 5,     20000,  50000, '2026-06-01 00:00:00', '2026-06-30 23:59:59');  -- expired
 
 -- 11 orders: one for each state of the order state machine (placing, kitchen and delivery)
@@ -347,7 +350,7 @@ INSERT INTO Delivery (order_id, shipper_id, status, picked_up_at, delivered_at)
 SELECT order_id, 3, 'DELIVERED', created_at + INTERVAL 25 MINUTE, created_at + INTERVAL 55 MINUTE
 FROM CustomerOrder WHERE order_id = 5;
 
--- order 10 is ready and waits for a shipper of its hub; order 11 is on the way with shipper 3
+-- order 10 is ready and waits for any shipper; order 11 is on the way with shipper 3
 INSERT INTO Delivery (order_id, shipper_id, status, picked_up_at) VALUES
  (10, NULL, 'ASSIGNED',  NULL),
  (11, 3,    'PICKED_UP', NOW() - INTERVAL 12 MINUTE);

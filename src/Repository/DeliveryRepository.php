@@ -53,19 +53,20 @@ final class DeliveryRepository
         return $st->rowCount() === 1;
     }
 
-    /** Ready orders waiting for a shipper; no customer data before pick-up (NFR4). $hubId null = all hubs. */
-    public function listReady(?int $hubId): array
+    /** Ready orders waiting for any shipper; no customer data before pick-up (NFR4). */
+    public function listReady(): array
     {
         $st = $this->pdo->prepare("SELECT o.order_id, o.total, o.distance_km, o.load_units, o.updated_at AS ready_since, h.hub_name, h.location AS hub_location,
                    p.method AS payment_method, p.status AS payment_status,
                    GROUP_CONCAT(CONCAT(m.item_name, ' x', l.quantity) ORDER BY l.order_line_id SEPARATOR ', ') AS items
-            FROM Delivery d JOIN CustomerOrder o ON o.order_id = d.order_id JOIN Hub h ON h.hub_id = o.hub_id
+            FROM CustomerOrder o JOIN Hub h ON h.hub_id = o.hub_id
+                 LEFT JOIN Delivery d ON d.order_id = o.order_id
                  LEFT JOIN Payment p ON p.order_id = o.order_id
                  JOIN OrderLine l ON l.order_id = o.order_id JOIN MenuItem m ON m.item_id = l.item_id
-            WHERE d.status = 'ASSIGNED' AND d.shipper_id IS NULL AND o.status = 'READY' AND (? IS NULL OR o.hub_id = ?)
+            WHERE o.status = 'READY' AND (d.delivery_id IS NULL OR (d.status = 'ASSIGNED' AND d.shipper_id IS NULL))
             GROUP BY o.order_id, o.total, o.distance_km, o.load_units, o.updated_at, h.hub_name, h.location, p.method, p.status
             ORDER BY o.updated_at");
-        $st->execute([$hubId, $hubId]);
+        $st->execute();
         return $st->fetchAll();
     }
 

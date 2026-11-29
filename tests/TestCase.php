@@ -47,13 +47,17 @@ abstract class TestCase
         $this->config = require dirname(__DIR__) . '/config.php';
     }
 
-    /** Re-creates the schema and the sample data (the file drops and creates the ONE database). */
+    /** Re-creates the test database, schema and sample data. */
     public static function resetDatabase(array $config): void
     {
         $c = $config['db'];
         $dsn = $c['socket'] !== '' ? "mysql:unix_socket={$c['socket']};charset=utf8mb4"
                                    : "mysql:host={$c['host']};port={$c['port']};charset=utf8mb4";
         $pdo = new PDO($dsn, $c['user'], $c['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => true]);
+        $database = '`' . str_replace('`', '``', $c['name']) . '`';
+        $pdo->exec("DROP DATABASE IF EXISTS {$database}");
+        $pdo->exec("CREATE DATABASE {$database} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        $pdo->exec("USE {$database}");
         $pdo->exec(file_get_contents(dirname(__DIR__) . '/database/SaigonBiteF3.sql'));
     }
 

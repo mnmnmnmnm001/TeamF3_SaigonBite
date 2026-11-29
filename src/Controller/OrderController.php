@@ -429,7 +429,7 @@ final class OrderController extends BaseController
         return new Result(true, "Order {$order->orderId} is being prepared", ['status' => 'PREPARING']);
     }
 
-    /** PREPARING -> READY: a delivery is opened and the shippers of the hub are told the order can be picked up. */
+    /** PREPARING -> READY: a delivery is opened and all shippers are told the order can be picked up. */
     public function markReady(array $data): Result
     {
         $order = $this->db->transaction(function (PDO $pdo) use ($data) {
@@ -441,7 +441,7 @@ final class OrderController extends BaseController
             $this->audit($pdo, 'STAFF', (int) $staff['staff_id'], 'CustomerOrder', $order->orderId, 'READY');
             return $order;
         });
-        $this->notifier->notify('shippers:' . $order->hubId, "order {$order->orderId} is ready for pick-up");
+        $this->notifier->notify('shippers', "order {$order->orderId} is ready for pick-up");
         $this->notifier->notify('customer:' . $order->customerId, "your order {$order->orderId} is ready and waits for a shipper");
         return new Result(true, "Order {$order->orderId} is ready for pick-up", ['status' => 'READY']);
     }

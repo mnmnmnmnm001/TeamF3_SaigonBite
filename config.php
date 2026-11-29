@@ -1,11 +1,11 @@
 <?php
 return [
     'db' => [
-        'host'   => getenv('SAIGONBITE_DB_HOST') ?: '127.0.0.1',
-        'port'   => getenv('SAIGONBITE_DB_PORT') ?: '3306',
-        'name'   => getenv('SAIGONBITE_DB_NAME') ?: 'saigonbitef3',
-        'user'   => getenv('SAIGONBITE_DB_USER') ?: 'root',
-        'pass'   => getenv('SAIGONBITE_DB_PASS') ?: '',
+        'host'   => getenv('DB_HOST') ?: (getenv('SAIGONBITE_DB_HOST') ?: '127.0.0.1'),
+        'port'   => getenv('DB_PORT') ?: (getenv('SAIGONBITE_DB_PORT') ?: '3306'),
+        'name'   => getenv('DB_NAME') ?: (getenv('SAIGONBITE_DB_NAME') ?: 'saigonbitef3'),
+        'user'   => getenv('DB_USERNAME') ?: (getenv('SAIGONBITE_DB_USER') ?: 'root'),
+        'pass'   => getenv('DB_PASSWORD') ?: (getenv('SAIGONBITE_DB_PASS') ?: ''),
         'socket' => getenv('SAIGONBITE_DB_SOCKET') ?: '',//optional, not needed
     ],
     'detour_factor'          => 1.3,                    // A-01: straight-line distance x 1.3 - road distance
