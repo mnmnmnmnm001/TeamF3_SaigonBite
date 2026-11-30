@@ -62,4 +62,12 @@ final class Order
         }
         return ($now->getTimestamp() - $this->createdAt->getTimestamp()) <= $windowMinutes * 60;
     }
+
+    /** UC3 cancel: inside the change window, or at any time while the kitchen has not answered in time
+     *  (OVERDUE, FR15). An overdue order is by definition older than the window, so without this rule the
+     *  customer could never cancel the very order the kitchen is ignoring. Editing stays limited to the window. */
+    public function canBeCancelled(DateTimeImmutable $now, int $windowMinutes): bool
+    {
+        return $this->status === 'OVERDUE' || $this->canBeChanged($now, $windowMinutes);
+    }
 }

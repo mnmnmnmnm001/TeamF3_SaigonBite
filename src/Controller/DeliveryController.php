@@ -126,7 +126,7 @@ final class DeliveryController extends BaseController
         if ($code === 'OTHER' && $note === '') {
             throw new ValidationError(['describe the problem']);
         }
-        $reason = substr(self::FAILURE_REASONS[$code] . ($note !== '' ? ': ' . $note : ''), 0, 255);
+        $reason = mb_substr(self::FAILURE_REASONS[$code] . ($note !== '' ? ': ' . $note : ''), 0, 255);
         $order = $this->db->transaction(function (PDO $pdo) use ($data, $reason) {
             [$shipper, $order, $delivery] = $this->context($pdo, $data);
             $sid = (int) $shipper['staff_id'];
@@ -140,7 +140,7 @@ final class DeliveryController extends BaseController
             if ($pay !== null && $pay['method'] === 'CASH' && $pay['status'] === 'CASH_DUE') {
                 $pays->update($order->orderId, ['status' => 'VOIDED']);
             }
-            $this->audit($pdo, 'STAFF', $sid, 'CustomerOrder', $order->orderId, 'DELIVERY_FAIL', substr($reason, 0, 200));
+            $this->audit($pdo, 'STAFF', $sid, 'CustomerOrder', $order->orderId, 'DELIVERY_FAIL', mb_substr($reason, 0, 200));
             return $order;
         });
         $this->notifier->notify('customer:' . $order->customerId, "the delivery of your order {$order->orderId} failed: $reason");

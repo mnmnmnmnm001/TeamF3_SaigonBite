@@ -23,6 +23,7 @@ $keys = array_keys($flow); $pos = array_search($order['status'] === 'OVERDUE' ? 
 <?php else: ?>
   <h2>Your order</h2><table><?php foreach ($lines as $l): ?><tr><td><?= $h($l['item_name']) ?> × <?= (int) $l['quantity'] ?></td><td class="num"><?= $vnd($l['unit_price'] * $l['quantity']) ?></td></tr><?php endforeach; ?></table>
   <p class="muted">This order can no longer be changed (it is past the change window or already in the kitchen/on the way).</p>
+  <?php if ($cancellable): ?><p class="muted">The kitchen has not answered in time, so you can still cancel it.</p><?php endif; ?>
 <?php endif; ?></div>
 <aside class="card"><h2>Order summary</h2><table>
   <tr><td class="muted">Subtotal</td><td class="num"><?= $vnd($order['subtotal']) ?></td></tr>
@@ -36,7 +37,7 @@ $keys = array_keys($flow); $pos = array_search($order['status'] === 'OVERDUE' ? 
     <form method="post" action="index.php?page=order&id=<?= (int) $order['order_id'] ?>" style="display:inline"><?= \SaigonBite\View\View::csrf($csrf) ?><input type="hidden" name="do" value="retry_payment"><input type="hidden" name="payment_method" value="ONLINE"><button class="btn small">Retry online payment</button></form>
     <form method="post" action="index.php?page=order&id=<?= (int) $order['order_id'] ?>" style="display:inline"><?= \SaigonBite\View\View::csrf($csrf) ?><input type="hidden" name="do" value="retry_payment"><input type="hidden" name="payment_method" value="CASH"><button class="btn small alt">Pay cash instead</button></form>
   <?php endif; ?>
-  <?php if ($changeable): ?>
+  <?php if ($cancellable): ?>
     <form method="post" action="index.php?page=order&id=<?= (int) $order['order_id'] ?>" onsubmit="return confirm('Cancel this order?')"><?= \SaigonBite\View\View::csrf($csrf) ?><input type="hidden" name="do" value="cancel">
       <label>Reason (optional)</label><input name="reason"><p><button class="btn danger">Cancel order</button></p></form>
   <?php endif; ?></aside></div>
@@ -75,6 +76,6 @@ $keys = array_keys($flow); $pos = array_search($order['status'] === 'OVERDUE' ? 
 <aside class="card"><h2>Order progress</h2><ol class="timeline">
   <?php foreach ($t['timeline'] as $e): ?><li><span class="muted"><?= $h(substr((string) $e['at'], 5, 11)) ?></span> <?= $h($e['label']) ?></li><?php endforeach; ?></ol>
   <?php if (!empty($t['delivery']['shipper_name'])): ?><p class="muted">Shipper: <?= $h($t['delivery']['shipper_name']) ?></p><?php endif; ?>
-  <?php if (in_array($order['status'], ['PENDING_REVIEW', 'OVERDUE', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP'], true) && !$changeable): ?>
+  <?php if (in_array($order['status'], ['PENDING_REVIEW', 'OVERDUE', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP'], true) && !$cancellable): ?>
     <p class="muted">This page refreshes by itself every 30 seconds.</p><script>setTimeout(function(){location.reload();},30000);</script><?php endif; ?></aside></div>
 <?php endif; ?>

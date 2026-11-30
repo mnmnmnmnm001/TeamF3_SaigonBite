@@ -28,8 +28,9 @@ final class CancelEditOrderView extends View
 
     /** $tracking: result of OrderTrackingController::track (timeline, delivery, rating, complaint, receipt). */
     public function detail(array $order, array $lines, ?array $payment, array $addresses, ?string $voucherCode,
-                           bool $changeable, string $csrf, array $tracking = []): string
+                           bool $changeable, string $csrf, array $tracking = [], ?bool $cancellable = null): string
     {
-        return $this->render('order', compact('order', 'lines', 'payment', 'addresses', 'voucherCode', 'changeable', 'csrf', 'tracking'));
+        $cancellable ??= $changeable;       // an overdue order can be cancelled after the change window (see Order::canBeCancelled)
+        return $this->render('order', compact('order', 'lines', 'payment', 'addresses', 'voucherCode', 'changeable', 'cancellable', 'csrf', 'tracking'));
     }
 }

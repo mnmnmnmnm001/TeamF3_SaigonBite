@@ -40,12 +40,13 @@ final class ManagementReportController extends BaseController
         ManagementReport::validateRequest($data['type'] ?? null, $data['start'] ?? null, $data['end'] ?? null);
         $hubId = !empty($data['hub_id']) ? (int) $data['hub_id'] : null;
         $report = new ManagementReport($data['type'], $data['start'], $data['end'], $hubId);
-        $dataset = $this->db->transaction(function (PDO $pdo) use ($data, $report) {
+        [$dataset, $distinctOrders] = $this->db->transaction(function (PDO $pdo) use ($data, $report) {
             $this->requireStaff($pdo, $data['staff_id'] ?? null, 'MANAGER');
-            return (new ManagementReportRepository($pdo))
-                ->aggregate($report->type, $report->start, $report->end, $report->hubId);
+            $repo = new ManagementReportRepository($pdo);
+            return [$repo->aggregate($report->type, $report->start, $report->end, $report->hubId),
+                $report->type === 'sales' ? $repo->countSoldOrders($report->start, $report->end, $report->hubId) : null];
         });
-        $report->build($dataset, ($this->clock)());
+        $report->build($dataset, ($this->clock)(), $distinctOrders);
         $message = $report->isEmpty() ? 'No data for this period' : 'Report generated';
         return new Result(true, $message, ['report' => $report]);
     }

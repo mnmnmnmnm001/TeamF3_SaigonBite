@@ -1,6 +1,7 @@
 DROP DATABASE IF EXISTS saigonbitef3;
 CREATE DATABASE saigonbitef3 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE saigonbitef3;
+SET time_zone = '+07:00';      -- Ho Chi Minh City: NOW() in the sample data and the application use the same clock
 
 -- table
 CREATE TABLE Hub (

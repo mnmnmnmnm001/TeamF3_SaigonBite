@@ -54,6 +54,12 @@ abstract class BaseController
             if (in_array($code, [4025, 3819], true)) {
                 return new Result(false, 'the data violates a rule of the database');
             }
+            if ($code === 1406) {                                        // data too long for a column
+                return new Result(false, 'a value is too long');
+            }
+            if (in_array($code, [1264, 1265, 1366], true)) {             // out of range / truncated / bad character
+                return new Result(false, 'a value is out of range or contains characters that cannot be stored');
+            }
             throw $e;
         }
     }

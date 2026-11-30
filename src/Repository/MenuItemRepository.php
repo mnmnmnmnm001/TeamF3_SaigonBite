@@ -6,7 +6,7 @@ namespace SaigonBite\Repository;
 use PDO;
 use SaigonBite\Domain\MenuItem;
 
-/** Brands and menu items - author 524k0005. */
+/** Brands and menu items */
 final class MenuItemRepository
 {
     public function __construct(private PDO $pdo)
@@ -110,6 +110,21 @@ final class MenuItemRepository
         $out = [];
         foreach ($st->fetchAll() as $r) {
             $out[(int) $r['item_id']] = $r;
+        }
+        return $out;
+    }
+
+    /** Names of items by id, for readable error messages. @return array<int,string> */
+    public function namesOf(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $st = $this->pdo->prepare('SELECT item_id, item_name FROM MenuItem WHERE item_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+        $st->execute(array_values($ids));
+        $out = [];
+        foreach ($st->fetchAll() as $r) {
+            $out[(int) $r['item_id']] = (string) $r['item_name'];
         }
         return $out;
     }

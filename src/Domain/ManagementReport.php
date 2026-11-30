@@ -6,7 +6,7 @@ namespace SaigonBite\Domain;
 use DateTimeImmutable;
 use SaigonBite\Error\ValidationError;
 
-/** Management report - author 524k0005. */
+/** Management report*/
 final class ManagementReport
 {
     public const TYPES = ['sales', 'hub_workload', 'delivery_performance'];
@@ -42,16 +42,21 @@ final class ManagementReport
         }
     }
 
-    public function build(array $dataset, DateTimeImmutable $now): self
+    /** @param ?int $distinctOrders sales report: number of different orders (an order of several brands is one) */
+    public function build(array $dataset, DateTimeImmutable $now, ?int $distinctOrders = null): self
     {
         $this->rows = $dataset;
         $this->generatedAt = $now;
         if ($this->type === 'sales') {
+            $perBrand = array_sum(array_column($dataset, 'orders'));
             $this->totals = [
-                'orders'     => array_sum(array_column($dataset, 'orders')),
+                'orders'     => $distinctOrders ?? $perBrand,
                 'items_sold' => array_sum(array_column($dataset, 'items_sold')),
                 'sales_vnd'  => round(array_sum(array_column($dataset, 'sales_vnd')), 2),
             ];
+            if ($distinctOrders !== null && $perBrand > $distinctOrders) {
+                $this->notes[] = 'an order with dishes of several brands is counted once in the Orders total but in each of its brand rows';
+            }
         } elseif ($this->type === 'hub_workload') {
             $this->totals = [
                 'orders'    => array_sum(array_column($dataset, 'orders')),
@@ -74,14 +79,18 @@ final class ManagementReport
                 $this->notes[] = "$skipped delivery(ies) without complete timestamps were left out";
             }
         }
-        if (!$dataset) {
+        if ($this->isEmpty()) {
             $this->notes[] = 'no data for the selected period';
         }
         return $this;
     }
 
+    /** No rows, or (hub workload lists every hub, also an idle one) no order in any hub. */
     public function isEmpty(): bool
     {
+        if ($this->type === 'hub_workload') {
+            return array_sum(array_column($this->rows, 'orders')) === 0;
+        }
         return !$this->rows;
     }
 }

@@ -150,7 +150,7 @@ final class ComplaintController extends BaseController
                     }
                 }
             }
-            if (!$complaints->resolve((int) $complaint['complaint_id'], $decision, Money::dec($amount), substr($note, 0, 255), (int) $staff['staff_id'])) {
+            if (!$complaints->resolve((int) $complaint['complaint_id'], $decision, Money::dec($amount), mb_substr($note, 0, 255), (int) $staff['staff_id'])) {
                 throw new BusinessRuleError('this complaint has already been decided');
             }
             $this->audit($pdo, 'STAFF', (int) $staff['staff_id'], 'Complaint', (int) $complaint['complaint_id'], 'DECIDE_REFUND',

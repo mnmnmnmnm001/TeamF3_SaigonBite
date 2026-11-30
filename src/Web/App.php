@@ -165,6 +165,7 @@ final class App
             $r = $this->accounts->execute($data);
             $this->flash($r);
             if ($r->ok) {
+                session_regenerate_id(true);                                  // new session id once the visitor is authenticated
                 $_SESSION['customer'] = ['id' => $r->data['customer_id'], 'name' => $data['name'], 'type' => $data['customer_type']];
                 $this->redirect('index.php?page=addresses');
             }
@@ -179,6 +180,7 @@ final class App
             $who = ($_POST['who'] ?? '') === 'staff' ? 'login_staff' : 'login_customer';
             $r = $this->auth->execute(['action' => $who, 'identifier' => $_POST['identifier'] ?? '', 'password' => $_POST['password'] ?? '']);
             if ($r->ok) {
+                session_regenerate_id(true);                                  // prevents session fixation
                 unset($_SESSION['customer'], $_SESSION['staff']);
                 if ($who === 'login_staff') {
                     $_SESSION['staff'] = ['id' => $r->data['staff_id'], 'name' => $r->data['name'], 'role' => $r->data['role'], 'hub_id' => $r->data['hub_id']];
@@ -360,11 +362,13 @@ final class App
             return;
         }
         $domain = $orders->findById($id);
-        $changeable = $domain->canBeChanged($this->db->now(), (int) $this->config['change_window_minutes']);
+        $now = $this->db->now();
+        $changeable = $domain->canBeChanged($now, (int) $this->config['change_window_minutes']);
+        $cancellable = $domain->canBeCancelled($now, (int) $this->config['change_window_minutes']);
         $voucher = $order['voucher_id'] ? (new VoucherRepository($this->pdo))->findById((int) $order['voucher_id'])?->code : null;
         $this->show('Order #' . $id, $view->detail($order, $orders->linesWithNames($id), (new PaymentRepository($this->pdo))->findByOrder($id),
             (new AddressRepository($this->pdo))->listForCustomer((int) $c['id']), $voucher, $changeable, $this->csrf(),
-            $this->tracking->execute(['action' => 'track', 'customer_id' => $c['id'], 'order_id' => $id])->data), 'order');
+            $this->tracking->execute(['action' => 'track', 'customer_id' => $c['id'], 'order_id' => $id])->data, $cancellable), 'order');
     }
 
     /** Receipt of a paid order (printable). */

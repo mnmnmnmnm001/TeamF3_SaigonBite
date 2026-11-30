@@ -47,6 +47,9 @@ final class MenuItemController extends BaseController
         if ($name === '') {
             throw new ValidationError(['name is required']);
         }
+        if (mb_strlen($name) > 120) {
+            throw new ValidationError(['name can have at most 120 characters']);
+        }
         $id = $this->db->transaction(function (PDO $pdo) use ($data, $name) {
             $staff = $this->requireStaff($pdo, $data['staff_id'] ?? null, 'ADMIN');
             $repo = new MenuItemRepository($pdo);
@@ -65,6 +68,9 @@ final class MenuItemController extends BaseController
         $name = trim((string) ($data['name'] ?? ''));
         if ($name === '') {
             throw new ValidationError(['name is required']);
+        }
+        if (mb_strlen($name) > 120) {
+            throw new ValidationError(['name can have at most 120 characters']);
         }
         $this->db->transaction(function (PDO $pdo) use ($data, $name) {
             $staff = $this->requireStaff($pdo, $data['staff_id'] ?? null, 'ADMIN');

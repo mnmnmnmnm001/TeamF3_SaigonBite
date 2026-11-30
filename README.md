@@ -1,12 +1,15 @@
 # SaigonBite OFDH - Team F3 - PHP + MySQL application
 
-PHP 8.0+, MySQL, 1 database: saigonbitef3
+PHP 8.0+, MySQL 8.0.16+ or MariaDB 10.2+, 1 database: saigonbitef3
 
 ## How to run locally:
+0. Copy this folder to `C:\xampp\htdocs\` and **rename it `saigonbite`** (the URLs below use that name).
 1. In phpMyAdmin (http://localhost/phpmyadmin), create and select a database named `saigonbitef3`.
 2. Choose **Import**, select `database/SaigonBiteF3.sql`, then click **Go**.
    (XAMPP's default MySQL login is user `root` with an empty password.)
 3. Open http://localhost/saigonbite/public/ (or http://localhost/saigonbite/).
+   The SQL script sets the MySQL session time zone to +07:00 and the application does the same (`timezone` in `config.php`),
+   so order times, the change window and the report periods agree on any server.
 
 ## Public url: 
 https://saigonbitef3.wasmer.app/
@@ -41,16 +44,19 @@ Voucher codes:
 | Folder | Layer |
 |---|---|
 | `public/index.php`, `src/Web/App.php`, `src/View/` | View: routing, pages, templates (`src/View/templates`), `public/assets/style.css` |
-| `src/Controller/` | Controller: CustomerAccountController (UC1), OrderController (UC2, UC3, UC4), MenuItemController (UC5), ManagementReportController (UC6), AuthController |
+| `src/Controller/` | Controller: CustomerAccountController (UC1), OrderController (UC2, UC3, UC4 and prepare / mark ready), MenuItemController (UC5), ManagementReportController (UC6), AuthController. Extra features beyond the six analysed use cases: DeliveryController (shipper), OrderTrackingController (track, receipt, rating), ComplaintController (complaint and refund decision) |
 | `src/Domain/` | Domain: Customer, Address, Hub, MenuItem, Voucher, Order (state machine), OrderLine, PriceCalculator, ManagementReport |
 | `src/Repository/` | Data access (PDO prepared statements) |
-| `src/Service/` | Payment service stub and notifier |
+| `src/Service/` | Payment service stub (`FakePaymentGateway`) and notifier stub: messages to customers and kitchens are only collected in memory, nothing is sent |
 | `database/SaigonBiteF3.sql` | The single database script |
 | `config.php` | Database login and the business values still to be confirmed with the client (fees, change window, overdue time) |
 
 ## Tests
 The tests recreate the configured test database and re-import `database/SaigonBiteF3.sql` before every test, so they **reset the sample data**.
 ```
-C:\xampp\php\php.exe tests\run.php      #all tests 
-C:\xampp\php\php.exe tests\run.php T06  #1 test
+C:\xampp\php\php.exe tests\run.php                #all 27 tests (T-01 .. T-27)
+C:\xampp\php\php.exe tests\run.php T06            #1 test
+C:\xampp\php\php.exe tests\run.php --verbose      #also prints the "Actual result" text copied to report section 5.1
+C:\xampp\php\php.exe tests\integration.php        #the 15-step integrated scenario of report section 4.3.6
 ```
+T-25 to T-27 are regression tests (overdue order cancel, over-long input, report counting).

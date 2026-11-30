@@ -29,7 +29,7 @@
       <td><?= $h(str_replace('_', ' ', (string) $x['payment_method'])) ?> · <?= $h(str_replace('_', ' ', (string) $x['payment_status'])) ?></td></tr><?php endforeach; ?></table><?php endif; ?></div>
 </div>
 <aside class="card"><h2>Ready for pick-up (<?= count($ready) ?>)</h2>
-  <?php if (!$ready): ?><p class="muted">No order is waiting at your hub.</p><?php endif; ?>
+  <?php if (!$ready): ?><p class="muted">No order is ready for pick-up at the moment.</p><?php endif; ?>
   <?php foreach ($ready as $r): ?>
     <div class="ticket"><div class="row"><b>#<?= (int) $r['order_id'] ?></b><span class="muted"><?= $h($r['distance_km']) ?> km</span></div>
       <div class="muted"><?= $h($r['hub_name']) ?> · <?= $h($r['hub_location']) ?></div><div><?= $h($r['items']) ?></div>

@@ -23,9 +23,16 @@ final class Address
         $errors = [];
         if (trim($this->recipient) === '') {
             $errors[] = 'recipient is required';
+        } elseif (mb_strlen($this->recipient) > 255) {
+            $errors[] = 'recipient can have at most 255 characters';
         }
         if (trim($this->street) === '') {
             $errors[] = 'street is required';
+        } elseif (mb_strlen($this->street) > 255) {
+            $errors[] = 'street can have at most 255 characters';
+        }
+        if (mb_strlen($this->city) > 255) {
+            $errors[] = 'city can have at most 255 characters';
         }
         if (!in_array($this->addressType, ['HOME', 'OFFICE', 'HOTEL'], true)) {
             $errors[] = 'address type must be HOME, OFFICE or HOTEL';

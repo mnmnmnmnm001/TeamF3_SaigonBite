@@ -6,10 +6,11 @@ namespace SaigonBite\Repository;
 use DateTimeImmutable;
 use PDO;
 
-/** Aggregations for the three management reports - author 524k0005. */
+/** Aggregations for the three management reports */
 final class ManagementReportRepository
 {
-    private const NOT_SOLD = "('CANCELLED','REJECTED','PAYMENT_FAILED')";
+    /** Orders that bring no sale: cancelled, rejected, not paid (yet) or never delivered. */
+    private const NOT_SOLD = "('CANCELLED','REJECTED','PAYMENT_FAILED','PENDING_PAYMENT','DELIVERY_FAILED')";
 
     public function __construct(private PDO $pdo)
     {
@@ -34,7 +35,7 @@ final class ManagementReportRepository
                            COUNT(o.order_id) AS orders,
                            SUM(CASE WHEN o.status = 'REJECTED'  THEN 1 ELSE 0 END) AS rejected,
                            SUM(CASE WHEN o.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled
-                    FROM Hub h JOIN CustomerOrder o ON o.hub_id = h.hub_id AND o.created_at >= ? AND o.created_at < ?
+                    FROM Hub h LEFT JOIN CustomerOrder o ON o.hub_id = h.hub_id AND o.created_at >= ? AND o.created_at < ?
                     WHERE (? IS NULL OR h.hub_id = ?)
                     GROUP BY h.hub_id, h.hub_name, h.current_load, h.capacity_limit, h.load_status ORDER BY h.hub_id";
         } else {
@@ -51,6 +52,17 @@ final class ManagementReportRepository
         $st = $this->pdo->prepare($sql);
         $st->execute($args);
         return array_map([$this, 'numeric'], $st->fetchAll());
+    }
+
+    /** Number of different orders behind the sales report: an order with dishes of several brands is one order,
+     *  although it appears in each of its brand rows. */
+    public function countSoldOrders(string $start, string $end, ?int $hubId = null): int
+    {
+        $to = (new DateTimeImmutable($end))->modify('+1 day')->format('Y-m-d');
+        $st = $this->pdo->prepare('SELECT COUNT(*) FROM CustomerOrder o WHERE o.status NOT IN ' . self::NOT_SOLD
+            . ' AND o.created_at >= ? AND o.created_at < ? AND (? IS NULL OR o.hub_id = ?)');
+        $st->execute([$start, $to, $hubId, $hubId]);
+        return (int) $st->fetchColumn();
     }
 
     /** MySQL returns SUM/COUNT as strings: convert the metrics to numbers. */

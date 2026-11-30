@@ -12,7 +12,9 @@ final class Database
 {
     private PDO $pdo;
 
-    public function __construct(array $db)
+    /** @param ?string $timezone PHP time zone name (config 'timezone'); the MySQL session uses the same offset so that
+     *  NOW(), created_at and the report periods agree with the dates PHP shows, whatever the time zone of the server. */
+    public function __construct(array $db, ?string $timezone = null)
     {
         $dsn = $db['socket'] !== ''
             ? sprintf('mysql:unix_socket=%s;dbname=%s;charset=utf8mb4', $db['socket'], $db['name'])
@@ -23,12 +25,16 @@ final class Database
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::MYSQL_ATTR_FOUND_ROWS   => true,       // rowCount() = rows matched, not only changed
         ]);
+        if ($timezone !== null && $timezone !== '') {
+            $offset = (new \DateTimeImmutable('now', new \DateTimeZone($timezone)))->format('P');      // e.g. +07:00
+            $this->pdo->exec("SET time_zone = '$offset'");
+        }
     }
 
     public static function fromConfig(?array $config = null): self
     {
         $config ??= require dirname(__DIR__) . '/config.php';
-        return new self($config['db']);
+        return new self($config['db'], $config['timezone'] ?? null);
     }
 
     /**

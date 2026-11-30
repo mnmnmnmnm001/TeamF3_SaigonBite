@@ -69,13 +69,14 @@ final class OrderController extends BaseController
             if ($qty <= 0) {
                 throw new ValidationError(['quantity must be at least 1']);
             }
-            $id = (int) $it['item_id'];
+            $id = (int) ($it['item_id'] ?? 0);
             $wanted[$id] = ($wanted[$id] ?? 0) + $qty;
         }
         $found = (new MenuItemRepository($pdo))->findOrderable(array_keys($wanted));
         $missing = array_diff(array_keys($wanted), array_keys($found));
         if ($missing) {
-            throw new BusinessRuleError('item(s) not available: ' . implode(', ', $missing));
+            $names = (new MenuItemRepository($pdo))->namesOf($missing);
+            throw new BusinessRuleError('item(s) not available: ' . implode(', ', array_map(fn ($id) => $names[$id] ?? "#$id", $missing)));
         }
         $distance = $hub->distanceKm($address, (float) $this->config['detour_factor']);
         if ($distance > $hub->maxDeliveryKm) {                                              // FR6
@@ -193,7 +194,7 @@ final class OrderController extends BaseController
     {
         $cash = ($data['payment_method'] ?? '') === 'CASH';
         [$order, $method] = $this->db->transaction(function (PDO $pdo) use ($data, $cash) {
-            $order = (new OrderRepository($pdo))->findById((int) $data['order_id'], true);
+            $order = (new OrderRepository($pdo))->findById((int) ($data['order_id'] ?? 0), true);
             if (!$order || $order->customerId !== (int) ($data['customer_id'] ?? 0)) {
                 throw new AuthorizationError('order not found for this customer');
             }
@@ -225,13 +226,14 @@ final class OrderController extends BaseController
     // ------------------------------------------------------------- UC3 (524k0034)
     /** UC3 pre-conditions: the customer owns the order, it is in an eligible state and inside the change
      *  window (A-02). The row is locked so a kitchen decision cannot interleave. */
-    private function ownChangeableOrder(PDO $pdo, array $d, DateTimeImmutable $now): Order
+    private function ownChangeableOrder(PDO $pdo, array $d, DateTimeImmutable $now, bool $forCancel = false): Order
     {
         $order = (new OrderRepository($pdo))->findById((int) ($d['order_id'] ?? 0), true);
         if (!$order || $order->customerId !== (int) ($d['customer_id'] ?? 0)) {
             throw new AuthorizationError('order not found for this customer');
         }
-        if (!$order->canBeChanged($now, (int) $this->config['change_window_minutes'])) {
+        $window = (int) $this->config['change_window_minutes'];
+        if (!($forCancel ? $order->canBeCancelled($now, $window) : $order->canBeChanged($now, $window))) {
             throw new BusinessRuleError("this order can no longer be changed (state {$order->status} or change window over)");
         }
         return $order;
@@ -263,10 +265,10 @@ final class OrderController extends BaseController
     {
         $now = $this->now();
         [$order, $refund] = $this->db->transaction(function (PDO $pdo) use ($data, $now) {
-            $order = $this->ownChangeableOrder($pdo, $data, $now);
+            $order = $this->ownChangeableOrder($pdo, $data, $now, true);
             $orders = new OrderRepository($pdo);
             if (!$orders->updateStatusIf($order->orderId, Order::CHANGEABLE, 'CANCELLED', 'cancel_reason',
-                    trim((string) ($data['reason'] ?? '')) ?: 'customer request')) {
+                    mb_substr(trim((string) ($data['reason'] ?? '')), 0, 255) ?: 'customer request')) {
                 throw new BusinessRuleError('this order can no longer be cancelled');
             }
             (new HubRepository($pdo))->releaseCapacity($order->hubId, $order->loadUnits);          // FR11
@@ -374,6 +376,9 @@ final class OrderController extends BaseController
         if ($reason === '') {
             throw new ValidationError(['a reason is required to reject an order']);
         }
+        if (mb_strlen($reason) > 255) {
+            throw new ValidationError(['the reason can have at most 255 characters']);
+        }
         [$order, $refund] = $this->db->transaction(function (PDO $pdo) use ($data, $reason) {
             [$staff, $order] = $this->kitchenStaffOf($pdo, $data['staff_id'] ?? null,
                 (int) ($data['order_id'] ?? 0));
@@ -385,7 +390,7 @@ final class OrderController extends BaseController
             (new HubRepository($pdo))->releaseCapacity($order->hubId, $order->loadUnits);
             $refund = $this->settlePayment($pdo, $order);
             $this->audit($pdo, 'STAFF', (int) $staff['staff_id'], 'CustomerOrder', $order->orderId,
-                'REJECT', substr($reason, 0, 200));
+                'REJECT', mb_substr($reason, 0, 200));
             return [$order, $refund];
         });
         $this->notifier->notify('customer:' . $order->customerId,
