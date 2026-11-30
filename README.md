@@ -54,9 +54,8 @@ Voucher codes:
 ## Tests
 The tests recreate the configured test database and re-import `database/SaigonBiteF3.sql` before every test, so they **reset the sample data**.
 ```
-C:\xampp\php\php.exe tests\run.php                #all 27 tests (T-01 .. T-27)
-C:\xampp\php\php.exe tests\run.php T06            #1 test
-C:\xampp\php\php.exe tests\run.php --verbose      #also prints the "Actual result" text copied to report section 5.1
-C:\xampp\php\php.exe tests\integration.php        #the 15-step integrated scenario of report section 4.3.6
+C:\xampp\php\php.exe tests\run.php            #all tests
+C:\xampp\php\php.exe tests\run.php T06        #1 test
+C:\xampp\php\php.exe tests\run.php --verbose  #also prints the actual result text 
+C:\xampp\php\php.exe tests\integration.php    #the 15-step integrated scenario
 ```
-T-25 to T-27 are regression tests (overdue order cancel, over-long input, report counting).

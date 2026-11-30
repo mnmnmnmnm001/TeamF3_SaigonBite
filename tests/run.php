@@ -1,10 +1,5 @@
 <?php
-/**
- *   php tests/run.php            all tests
- *   php tests/run.php T06        tests whose name starts with T06
- *   php tests/run.php --verbose  also print the "Actual result" text of each test (copied to report section 5.1)
- * WARNING: every test re-imports database/SaigonBiteF3.sql, i.e. it deletes and re-creates saigonbitef3.
- */
+//every test re-imports database/SaigonBiteF3.sql
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/src/autoload.php';

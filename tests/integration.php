@@ -1,9 +1,5 @@
 <?php
-/**
- * Integrated scenario of report section 4.3.6 (UC1 -> UC2 -> UC4 -> UC3 -> UC5 -> UC6) run against the real code and
- * the sample data. WARNING: re-creates the database saigonbitef3 (like tests/run.php).
- *   php tests/integration.php
- */
+//for report section 4.3.6 (UC1 -> UC2 -> UC4 -> UC3 -> UC5 -> UC6)
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/src/autoload.php';

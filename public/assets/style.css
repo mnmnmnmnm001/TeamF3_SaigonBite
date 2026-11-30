@@ -1,4 +1,3 @@
-/* SaigonBite - styles after the Figma prototype: cream background, orange actions, dark-green panels. No images. */
 :root { --bg:#f6f2e8; --card:#fffdf8; --line:#e4dccb; --ink:#2a2a26; --muted:#7b7667; --orange:#d9532c; --orange-d:#b8431f;
         --green:#1f3b2d; --green-l:#e3ecdf; --amber-l:#fbefd0; --red-l:#f8dcd3; }
 * { box-sizing:border-box; }
