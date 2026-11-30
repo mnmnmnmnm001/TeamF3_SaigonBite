@@ -13,7 +13,9 @@ PHP 8.0+, MySQL 8.0.16+ or MariaDB 10.2+, 1 database: saigonbitef3
 
 ## Live public link: 
 https://saigonbitef3.wasmer.app/
-## Figma link:
+## Wireframe (figma) link: 
+https://www.figma.com/design/YIkUH5MEywz6gZiayZOLAS/SaigonBite_F3?node-id=0-1&t=T2kK1Rp2U7hug8Cd-1
+## Prototype (figma) link: 
 https://www.figma.com/proto/YIkUH5MEywz6gZiayZOLAS/SaigonBite_F3?node-id=9-6&p=f&t=v6mfRA0eHpqBw7bP-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=9%3A6&show-proto-sidebar=1
 
 ## Demo accounts (password `demo1234` for all)
