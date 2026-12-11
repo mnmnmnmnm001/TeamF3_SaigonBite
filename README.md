@@ -17,6 +17,8 @@ https://saigonbitef3.wasmer.app/
 https://www.figma.com/design/YIkUH5MEywz6gZiayZOLAS/SaigonBite_F3?node-id=0-1&t=T2kK1Rp2U7hug8Cd-1
 ## Prototype (figma) link: 
 https://www.figma.com/proto/YIkUH5MEywz6gZiayZOLAS/SaigonBite_F3?node-id=9-6&p=f&t=v6mfRA0eHpqBw7bP-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=9%3A6&show-proto-sidebar=1
+## Video link: 
+https://drive.google.com/file/d/1e90qQejLz_b_3LOrHFJKQ25RafPjVIw7/view
 
 ## Demo accounts (password `demo1234` for all)
 | Role | Login | Page |
